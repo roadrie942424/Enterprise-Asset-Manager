@@ -4,6 +4,7 @@ import candidatesRouter from "./candidates";
 import jobsRouter from "./jobs";
 import interviewsRouter from "./interviews";
 import dashboardRouter from "./dashboard";
+import parseCvRouter from "./parse-cv";
 
 const router: IRouter = Router();
 
@@ -12,5 +13,6 @@ router.use(candidatesRouter);
 router.use(jobsRouter);
 router.use(interviewsRouter);
 router.use(dashboardRouter);
+router.use(parseCvRouter);
 
 export default router;
