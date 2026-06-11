@@ -1,22 +1,31 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: HR CV Management System API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: candidates
+    description: Candidate management
+  - name: jobs
+    description: Job positions
+  - name: files
+    description: File management
+  - name: interviews
+    description: Interview tracking
+  - name: dashboard
+    description: Dashboard analytics
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +33,410 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /candidates:
+    get:
+      operationId: listCandidates
+      tags: [candidates]
+      summary: List all candidates with optional filters
+      parameters:
+        - name: jobId
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: status
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: search
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: minExperience
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: maxExperience
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: minRating
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: city
+          in: query
+          schema:
+            type: ["string", "null"]
+      responses:
+        "200":
+          description: List of candidates
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Candidate"
+    post:
+      operationId: createCandidate
+      tags: [candidates]
+      summary: Create a new candidate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CandidateInput"
+      responses:
+        "201":
+          description: Created candidate
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Candidate"
+
+  /candidates/{id}:
+    get:
+      operationId: getCandidate
+      tags: [candidates]
+      summary: Get candidate by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Candidate details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Candidate"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateCandidate
+      tags: [candidates]
+      summary: Update candidate
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CandidateUpdate"
+      responses:
+        "200":
+          description: Updated candidate
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Candidate"
+    delete:
+      operationId: deleteCandidate
+      tags: [candidates]
+      summary: Delete candidate
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /candidates/{id}/status:
+    patch:
+      operationId: updateCandidateStatus
+      tags: [candidates]
+      summary: Update candidate status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StatusUpdate"
+      responses:
+        "200":
+          description: Updated candidate
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Candidate"
+
+  /candidates/{id}/rating:
+    patch:
+      operationId: updateCandidateRating
+      tags: [candidates]
+      summary: Update candidate rating
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RatingUpdate"
+      responses:
+        "200":
+          description: Updated candidate
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Candidate"
+
+  /jobs:
+    get:
+      operationId: listJobs
+      tags: [jobs]
+      summary: List all job positions
+      responses:
+        "200":
+          description: List of jobs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Job"
+    post:
+      operationId: createJob
+      tags: [jobs]
+      summary: Create a new job position
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JobInput"
+      responses:
+        "201":
+          description: Created job
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Job"
+
+  /jobs/{id}:
+    get:
+      operationId: getJob
+      tags: [jobs]
+      summary: Get job by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Job details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Job"
+    patch:
+      operationId: updateJob
+      tags: [jobs]
+      summary: Update a job
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JobUpdate"
+      responses:
+        "200":
+          description: Updated job
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Job"
+    delete:
+      operationId: deleteJob
+      tags: [jobs]
+      summary: Delete job
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /interviews:
+    get:
+      operationId: listInterviews
+      tags: [interviews]
+      summary: List all interviews
+      parameters:
+        - name: candidateId
+          in: query
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: List of interviews
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Interview"
+    post:
+      operationId: createInterview
+      tags: [interviews]
+      summary: Create an interview record
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InterviewInput"
+      responses:
+        "201":
+          description: Created interview
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Interview"
+
+  /interviews/{id}:
+    patch:
+      operationId: updateInterview
+      tags: [interviews]
+      summary: Update interview notes/outcome
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InterviewUpdate"
+      responses:
+        "200":
+          description: Updated interview
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Interview"
+    delete:
+      operationId: deleteInterview
+      tags: [interviews]
+      summary: Delete interview
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      tags: [dashboard]
+      summary: Get dashboard KPI statistics
+      responses:
+        "200":
+          description: Dashboard statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /dashboard/pipeline:
+    get:
+      operationId: getRecruitmentPipeline
+      tags: [dashboard]
+      summary: Get recruitment pipeline breakdown by status
+      responses:
+        "200":
+          description: Pipeline data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PipelineStage"
+
+  /dashboard/monthly:
+    get:
+      operationId: getMonthlyTrend
+      tags: [dashboard]
+      summary: Get monthly candidate applications trend
+      responses:
+        "200":
+          description: Monthly trend
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MonthlyData"
+
+  /dashboard/by-job:
+    get:
+      operationId: getCandidatesByJob
+      tags: [dashboard]
+      summary: Get candidate counts grouped by job position
+      responses:
+        "200":
+          description: Candidates by job
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/JobCount"
+
+  /dashboard/recent:
+    get:
+      operationId: getRecentCandidates
+      tags: [dashboard]
+      summary: Get recently added candidates
+      responses:
+        "200":
+          description: Recent candidates
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Candidate"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +447,289 @@ components:
       required:
         - status
 
+    Candidate:
+      type: object
+      required:
+        - id
+        - fullName
+        - phone
+        - email
+        - jobId
+        - status
+        - appliedAt
+        - yearsOfExperience
+      properties:
+        id:
+          type: integer
+        fullName:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        city:
+          type: ["string", "null"]
+        jobId:
+          type: integer
+        jobTitle:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [new, reviewing, interviewed, qualified, rejected, hired]
+        appliedAt:
+          type: string
+          format: date-time
+        expectedSalary:
+          type: ["integer", "null"]
+        yearsOfExperience:
+          type: integer
+        professionalSummary:
+          type: ["string", "null"]
+        rating:
+          type: ["integer", "null"]
+        notes:
+          type: ["string", "null"]
+        cvFileName:
+          type: ["string", "null"]
+        cvFileUrl:
+          type: ["string", "null"]
+
+    CandidateInput:
+      type: object
+      required:
+        - fullName
+        - phone
+        - email
+        - jobId
+        - yearsOfExperience
+      properties:
+        fullName:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        city:
+          type: string
+        jobId:
+          type: integer
+        expectedSalary:
+          type: ["integer", "null"]
+        yearsOfExperience:
+          type: integer
+        professionalSummary:
+          type: string
+        notes:
+          type: string
+
+    CandidateUpdate:
+      type: object
+      properties:
+        fullName:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        city:
+          type: string
+        jobId:
+          type: integer
+        expectedSalary:
+          type: ["integer", "null"]
+        yearsOfExperience:
+          type: integer
+        professionalSummary:
+          type: string
+        notes:
+          type: string
+
+    StatusUpdate:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          enum: [new, reviewing, interviewed, qualified, rejected, hired]
+
+    RatingUpdate:
+      type: object
+      required:
+        - rating
+      properties:
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+
+    Job:
+      type: object
+      required:
+        - id
+        - title
+        - department
+        - isActive
+        - createdAt
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        department:
+          type: string
+        description:
+          type: ["string", "null"]
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        candidateCount:
+          type: ["integer", "null"]
+
+    JobInput:
+      type: object
+      required:
+        - title
+        - department
+      properties:
+        title:
+          type: string
+        department:
+          type: string
+        description:
+          type: string
+        isActive:
+          type: boolean
+
+    JobUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        department:
+          type: string
+        description:
+          type: string
+        isActive:
+          type: boolean
+
+    Interview:
+      type: object
+      required:
+        - id
+        - candidateId
+        - scheduledAt
+        - createdAt
+      properties:
+        id:
+          type: integer
+        candidateId:
+          type: integer
+        candidateName:
+          type: ["string", "null"]
+        scheduledAt:
+          type: string
+          format: date-time
+        outcome:
+          type: ["string", "null"]
+          enum: [passed, failed, pending, null]
+        notes:
+          type: ["string", "null"]
+        interviewerName:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    InterviewInput:
+      type: object
+      required:
+        - candidateId
+        - scheduledAt
+      properties:
+        candidateId:
+          type: integer
+        scheduledAt:
+          type: string
+          format: date-time
+        interviewerName:
+          type: string
+        notes:
+          type: string
+
+    InterviewUpdate:
+      type: object
+      properties:
+        scheduledAt:
+          type: string
+          format: date-time
+        outcome:
+          type: string
+          enum: [passed, failed, pending]
+        notes:
+          type: string
+        interviewerName:
+          type: string
+
+    DashboardStats:
+      type: object
+      required:
+        - totalCandidates
+        - activeCVs
+        - readyToHire
+        - hired
+        - newThisMonth
+        - avgRating
+      properties:
+        totalCandidates:
+          type: integer
+        activeCVs:
+          type: integer
+        readyToHire:
+          type: integer
+        hired:
+          type: integer
+        newThisMonth:
+          type: integer
+        avgRating:
+          type: number
+
+    PipelineStage:
+      type: object
+      required:
+        - status
+        - count
+      properties:
+        status:
+          type: string
+        count:
+          type: integer
+        label:
+          type: string
+
+    MonthlyData:
+      type: object
+      required:
+        - month
+        - count
+      properties:
+        month:
+          type: string
+        count:
+          type: integer
+
+    JobCount:
+      type: object
+      required:
+        - jobId
+        - jobTitle
+        - count
+      properties:
+        jobId:
+          type: integer
+        jobTitle:
+          type: string
+        count:
+          type: integer
